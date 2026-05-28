@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thirukkural Workspace - Ancient Tamil Wisdom</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="A serene, minimalist digital sanctuary for exploring the timeless wisdom of Thirukkural. Discover daily verses, read multiple Tamil explanations, and explore English translations.">
+  <meta name="keywords" content="Thirukkural, Kural, Tamil Literature, Thiruvalluvar, Daily Wisdom, Tamil Translation, English Explanation">
+  <meta name="author" content="Thirukkural Workspace Team">
+  
+  <!-- Google Fonts: Playfair Display (Poetic Serif) & Outfit (Modern Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Custom Tailwind Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmBg: '#FDFBF7',
+            slateCore: '#2D3748',
+            terracotta: '#B85A38',
+            terracottaHover: '#A04E30',
+            mutedGold: '#B89638',
+            warmBorder: '#F4EFE6',
+            cardBg: '#FCFAF5',
+            pillBg: '#F5EFEB',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Outfit', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.5s ease-out forwards',
+            'pulse-subtle': 'pulseSubtle 2s infinite ease-in-out',
+            'spin-slow': 'spin 3s linear infinite',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            pulseSubtle: {
+              '0%, 100%': { opacity: '1' },
+              '50%': { opacity: '0.6' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom CSS for Scrollbars & Refinements -->
+  <style>
+    body {
+      background-color: #FDFBF7;
+      color: #2D3748;
+      font-family: 'Outfit', sans-serif;
+    }
+    
+    /* Elegant smooth transition for tab content */
+    .tab-content {
+      transition: opacity 0.3s ease;
+    }
+
+    /* Custom thin scrollbar for history sidebar */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #EADFD0;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B85A38;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-[#B85A38]/10 selection:text-[#B85A38]">
+
+  <!-- Notification Toast Container -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Header Section -->
+  <header class="w-full border-b border-[#F4EFE6] py-6 px-6 bg-cardBg/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full border border-terracotta/30 flex items-center justify-center bg-pillBg text-terracotta">
+          <i class="fa-solid fa-feather-pointed text-lg"></i>
+        </div>
+        <div class="text-center sm:text-left">
+          <h1 class="font-serif text-2xl font-bold tracking-wide text-slateCore select-none">
+            திருக்குறள் <span class="font-sans text-xs uppercase tracking-widest text-terracotta ml-1 font-semibold">Workspace</span>
+          </h1>
+          <p class="text-xs text-gray-500 font-light italic mt-0.5">Ancient Wisdom for Modern Minds</p>
+        </div>
+      </div>
+      
+      <!-- Interactive Quick Controls -->
+      <div class="flex items-center gap-2">
+        <button id="btn-show-history" class="text-sm text-gray-600 hover:text-terracotta bg-[#F5EFEB] hover:bg-[#ECE1D5] px-4 py-2 rounded-full transition-all duration-300 flex items-center gap-2 font-medium">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>History</span>
+          <span id="history-badge" class="bg-terracotta text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Viewport Layout -->
+  <main class="flex-grow flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Left / Center: Main Kural Card (Takes 8 cols on desktop) -->
+      <section class="lg:col-span-8 w-full flex flex-col gap-6">
+        
+        <!-- Skeleton Loader (Shown during fetching) -->
+        <div id="kural-skeleton" class="w-full bg-cardBg border border-warmBorder rounded-3xl p-6 md:p-8 shadow-sm flex flex-col gap-6 animate-pulse-subtle">
+          <div class="flex flex-wrap gap-2">
+            <div class="h-6 w-20 bg-gray-200 rounded-full"></div>
+            <div class="h-6 w-32 bg-gray-200 rounded-full"></div>
+            <div class="h-6 w-16 bg-gray-200 rounded-full"></div>
+          </div>
+          <div class="flex flex-col gap-4 mt-4">
+            <div class="h-8 w-full bg-gray-200 rounded-lg"></div>
+            <div class="h-8 w-3/4 bg-gray-200 rounded-lg"></div>
+          </div>
+          <div class="h-px bg-gray-100 my-4"></div>
+          <div class="flex gap-4 border-b border-gray-100 pb-2">
+            <div class="h-8 w-28 bg-gray-200 rounded"></div>
+            <div class="h-8 w-28 bg-gray-200 rounded"></div>
+          </div>
+          <div class="h-20 w-full bg-gray-200 rounded-lg"></div>
+        </div>
+
+        <!-- Real Kural Card Container -->
+        <div id="kural-card" class="hidden w-full bg-cardBg border border-warmBorder rounded-3xl p-6 md:p-8 shadow-sm relative overflow-hidden transition-all duration-300 hover:shadow-md animate-fade-in">
+          
+          <!-- Background Zen Circular Watermark -->
+          <div class="absolute -right-16 -top-16 w-48 h-48 rounded-full border border-terracotta/5 pointer-events-none flex items-center justify-center">
+            <div class="w-36 h-36 rounded-full border border-terracotta/5"></div>
+          </div>
+
+          <!-- Badges & Number -->
+          <div class="flex flex-wrap items-center gap-2 mb-6 text-xs font-semibold tracking-wide">
+            <span id="badge-number" class="bg-terracotta text-warmBg px-3 py-1 rounded-full uppercase text-[10px]">குறள் 0</span>
+            <span id="badge-section" class="bg-pillBg text-terracotta px-3 py-1 rounded-full border border-terracotta/10">அறத்துப்பால்</span>
+            <span id="badge-chapter" class="bg-pillBg text-mutedGold px-3 py-1 rounded-full border border-mutedGold/10">கடவுள் வாழ்த்து</span>
+          </div>
+
+          <!-- Decorative Large Quote Mark -->
+          <div class="text-terracotta/10 font-serif text-8xl absolute left-4 top-20 pointer-events-none select-none">“</div>
+
+          <!-- Kural Verse Text -->
+          <div class="relative pl-4 z-10 mb-8">
+            <p id="kural-line1" class="font-serif text-xl md:text-2xl font-bold leading-relaxed text-slateCore mb-3 hover:text-terracotta transition-colors duration-300"></p>
+            <p id="kural-line2" class="font-serif text-xl md:text-2xl font-bold leading-relaxed text-slateCore hover:text-terracotta transition-colors duration-300"></p>
+          </div>
+
+          <!-- Separator -->
+          <div class="w-full h-px bg-[#F4EFE6] my-6"></div>
+
+          <!-- Tab Group Navigation -->
+          <div class="mb-6">
+            <div class="flex border-b border-[#F4EFE6]">
+              <button id="tab-ta" class="px-5 py-2.5 font-medium text-sm text-terracotta border-b-2 border-terracotta focus:outline-none transition-all duration-300 flex items-center gap-2" onclick="switchLanguageTab('ta')">
+                <i class="fa-solid fa-language"></i>
+                தமிழ் விளக்கம்
+              </button>
+              <button id="tab-en" class="px-5 py-2.5 font-medium text-sm text-gray-400 border-b-2 border-transparent hover:text-slateCore focus:outline-none transition-all duration-300 flex items-center gap-2" onclick="switchLanguageTab('en')">
+                <i class="fa-solid fa-globe"></i>
+                English Translation
+              </button>
+            </div>
+            
+            <!-- Secondary Tamil Explanations Toggle (Only visible when Tamil is active) -->
+            <div id="tamil-scholar-tabs" class="flex flex-wrap gap-2 mt-4 transition-all duration-300">
+              <span class="text-xs text-gray-400 self-center mr-1">உரை:</span>
+              <button id="scholar-salamon" class="text-xs px-2.5 py-1 rounded-full bg-[#EADFD0] text-slateCore border border-[#DCD0C0] font-medium transition-all" onclick="switchScholar('ta_salamon')">சாலமன் பாப்பையா</button>
+              <button id="scholar-muva" class="text-xs px-2.5 py-1 rounded-full bg-pillBg text-gray-500 hover:text-slateCore transition-all" onclick="switchScholar('ta_mu_va')">மு. வரதராசனார்</button>
+              <button id="scholar-kalaignar" class="text-xs px-2.5 py-1 rounded-full bg-pillBg text-gray-500 hover:text-slateCore transition-all" onclick="switchScholar('ta_kalaignar')">கலைஞர்</button>
+            </div>
+          </div>
+
+          <!-- Commentary Text Box -->
+          <div class="bg-[#F8F5EE] border border-[#F0EAE0] rounded-xl p-5 md:p-6 transition-all duration-300 min-h-[100px]">
+            <p id="commentary-text" class="text-sm md:text-base leading-relaxed text-slateCore italic font-light"></p>
+          </div>
+        </div>
+
+        <!-- Navigation & Action Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mt-2">
+          
+          <!-- History Controls (Prev / Next inside history list) -->
+          <div class="flex items-center gap-2">
+            <button id="btn-prev" class="w-10 h-10 rounded-full border border-warmBorder bg-cardBg hover:bg-pillBg text-slateCore disabled:opacity-30 disabled:hover:bg-cardBg transition-all flex items-center justify-center shadow-sm" title="Previous Viewed Kural">
+              <i class="fa-solid fa-chevron-left text-sm"></i>
+            </button>
+            <button id="btn-next" class="w-10 h-10 rounded-full border border-warmBorder bg-cardBg hover:bg-pillBg text-slateCore disabled:opacity-30 disabled:hover:bg-cardBg transition-all flex items-center justify-center shadow-sm" title="Next Viewed Kural">
+              <i class="fa-solid fa-chevron-right text-sm"></i>
+            </button>
+          </div>
+
+          <!-- Core Action Fetchers -->
+          <div class="flex items-center gap-3">
+            <button id="btn-daily" class="px-5 py-3 border border-terracotta/20 hover:border-terracotta text-terracotta bg-cardBg hover:bg-[#FDF9F5] rounded-xl text-sm font-medium transition-all flex items-center gap-2 shadow-sm hover:shadow" title="Load Today's Kural">
+              <i class="fa-solid fa-calendar-day"></i>
+              <span>Daily Wisdom</span>
+            </button>
+            
+            <button id="btn-random" class="px-5 py-3 bg-terracotta hover:bg-terracottaHover text-[#FDFBF7] rounded-xl text-sm font-medium transition-all flex items-center gap-2 shadow-sm hover:shadow-md transform hover:-translate-y-0.5 active:translate-y-0" title="Load Random Kural">
+              <i id="random-icon" class="fa-solid fa-shuffle"></i>
+              <span>Get Random Verse</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Workspace History Sidebar (Takes 4 cols on desktop) -->
+      <aside id="history-sidebar" class="lg:col-span-4 w-full bg-cardBg border border-warmBorder rounded-3xl p-6 shadow-sm flex flex-col max-h-[500px] lg:max-h-[600px] transition-all duration-300">
+        <div class="flex items-center justify-between pb-4 border-b border-warmBorder mb-4">
+          <div class="flex items-center gap-2 text-slateCore font-semibold">
+            <i class="fa-solid fa-history text-terracotta"></i>
+            <span>Session History</span>
+          </div>
+          <button id="btn-clear-history" class="text-xs text-red-500 hover:text-red-700 transition-colors font-medium flex items-center gap-1">
+            <i class="fa-solid fa-trash-can"></i> Clear
+          </button>
+        </div>
+        
+        <!-- History Items Scroll List -->
+        <div id="history-list" class="flex-grow overflow-y-auto pr-1 space-y-3">
+          <!-- Dynamically inserted history cards -->
+          <div id="history-empty-state" class="h-full flex flex-col items-center justify-center text-center p-6 text-gray-400">
+            <i class="fa-regular fa-folder-open text-3xl mb-2 text-gray-300"></i>
+            <p class="text-xs font-light">No recently viewed Kurals. Click "Get Random Verse" or "Daily Wisdom" to start exploring!</p>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Footer Section -->
+  <footer class="w-full border-t border-[#F4EFE6] py-6 px-6 bg-cardBg/50 text-center text-xs text-gray-400 select-none font-light">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>© 2026 Thirukkural Workspace. Designed with serene editorial aesthetics.</p>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/nramc/thirukkural-api" target="_blank" rel="noopener noreferrer" class="hover:text-terracotta transition-colors flex items-center gap-1">
+          <i class="fa-brands fa-github text-sm"></i> API Source
+        </a>
+        <span class="text-gray-200">|</span>
+        <span class="text-gray-400">1,330 Verses of Pure Ethics</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Logic (Vanilla JS) -->
+  <script>
+    // State management
+    const state = {
+      currentKural: null,
+      activeLanguageTab: 'ta', // 'ta' or 'en'
+      activeScholar: 'ta_salamon', // 'ta_salamon', 'ta_mu_va', 'ta_kalaignar'
+      history: [], // Array of viewed kural objects
+      historyIndex: -1, // Current position in history traversal
+      dailyKural: null
+    };
+
+    // Constants
+    const API_URL = 'https://tamil-kural-api.vercel.app/api';
+    const MAX_HISTORY_LEN = 30;
+
+    // DOM Elements
+    const elements = {
+      skeleton: document.getElementById('kural-skeleton'),
+      card: document.getElementById('kural-card'),
+      badgeNumber: document.getElementById('badge-number'),
+      badgeSection: document.getElementById('badge-section'),
+      badgeChapter: document.getElementById('badge-chapter'),
+      line1: document.getElementById('kural-line1'),
+      line2: document.getElementById('kural-line2'),
+      tabTa: document.getElementById('tab-ta'),
+      tabEn: document.getElementById('tab-en'),
+      scholarTabs: document.getElementById('tamil-scholar-tabs'),
+      scholarSalamon: document.getElementById('scholar-salamon'),
+      scholarMuva: document.getElementById('scholar-muva'),
+      scholarKalaignar: document.getElementById('scholar-kalaignar'),
+      commentaryText: document.getElementById('commentary-text'),
+      btnPrev: document.getElementById('btn-prev'),
+      btnNext: document.getElementById('btn-next'),
+      btnDaily: document.getElementById('btn-daily'),
+      btnRandom: document.getElementById('btn-random'),
+      randomIcon: document.getElementById('random-icon'),
+      historyList: document.getElementById('history-list'),
+      historyEmpty: document.getElementById('history-empty-state'),
+      historyBadge: document.getElementById('history-badge'),
+      btnClearHistory: document.getElementById('btn-clear-history'),
+      btnShowHistory: document.getElementById('btn-show-history'),
+      sidebar: document.getElementById('history-sidebar'),
+      toastContainer: document.getElementById('toast-container')
+    };
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      loadHistoryFromStorage();
+      fetchDailyKural();
+      setupEventListeners();
+    });
+
+    // Setup Event Listeners
+    function setupEventListeners() {
+      // Fetch random
+      elements.btnRandom.addEventListener('click', fetchRandomKural);
+      
+      // Fetch daily
+      elements.btnDaily.addEventListener('click', () => {
+        if (state.dailyKural) {
+          renderKural(state.dailyKural);
+          addToHistory(state.dailyKural);
+        } else {
+          fetchDailyKural();
+        }
+      });
+
+      // History navigation buttons
+      elements.btnPrev.addEventListener('click', navigateHistoryBack);
+      elements.btnNext.addEventListener('click', navigateHistoryForward);
+
+      // Clear history
+      elements.btnClearHistory.addEventListener('click', clearHistory);
+
+      // Mobile history drawer toggle
+      elements.btnShowHistory.addEventListener('click', () => {
+        elements.sidebar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        // Add a temporary highlight border effect
+        elements.sidebar.classList.add('border-terracotta');
+        setTimeout(() => {
+          elements.sidebar.classList.remove('border-terracotta');
+        }, 1500);
+      });
+    }
+
+    // Toast Notifications
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `flex items-center gap-3 bg-white border-l-4 p-4 rounded-lg shadow-md max-w-sm w-80 animate-fade-in pointer-events-auto transition-all duration-300`;
+      
+      let borderCol = 'border-terracotta';
+      let icon = '<i class="fa-solid fa-info text-terracotta"></i>';
+      
+      if (type === 'error') {
+        borderCol = 'border-red-500';
+        icon = '<i class="fa-solid fa-circle-exclamation text-red-500"></i>';
+      } else if (type === 'success') {
+        borderCol = 'border-green-500';
+        icon = '<i class="fa-solid fa-circle-check text-green-500"></i>';
+      }
+      
+      toast.classList.add(borderCol);
+      toast.innerHTML = `
+        <div class="text-sm">${icon}</div>
+        <div class="text-xs text-slateCore font-medium flex-grow">${message}</div>
+        <button class="text-gray-400 hover:text-slateCore text-xs focus:outline-none" onclick="this.parentElement.remove()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      `;
+      
+      elements.toastContainer.appendChild(toast);
+      
+      // Auto remove toast after 4s
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // Toggle Skeleton loading display
+    function toggleLoading(isLoading) {
+      if (isLoading) {
+        elements.skeleton.classList.remove('hidden');
+        elements.card.classList.add('hidden');
+        elements.btnRandom.disabled = true;
+        elements.randomIcon.classList.add('animate-spin-slow');
+      } else {
+        elements.skeleton.classList.add('hidden');
+        elements.card.classList.remove('hidden');
+        elements.btnRandom.disabled = false;
+        elements.randomIcon.classList.remove('animate-spin-slow');
+      }
+    }
+
+    // Fetch Daily Kural from API
+    async function fetchDailyKural() {
+      toggleLoading(true);
+      try {
+        const response = await fetch(`${API_URL}/daily`);
+        if (!response.ok) throw new Error('API server returned error status.');
+        const data = await response.json();
+        
+        const validatedData = sanitizeKuralData(data);
+        state.dailyKural = validatedData;
+        renderKural(validatedData);
+        addToHistory(validatedData);
+        showToast('Daily Kural loaded successfully.', 'success');
+      } catch (error) {
+        console.error('Error loading daily Kural:', error);
+        showToast('Could not load Daily Kural. Displaying default verse.', 'error');
+        // Load default Kural #1 as offline fallback
+        const fallback = getFallbackKural();
+        state.dailyKural = fallback;
+        renderKural(fallback);
+        addToHistory(fallback);
+      } finally {
+        toggleLoading(false);
+      }
+    }
+
+    // Fetch Random Kural from API
+    async function fetchRandomKural() {
+      toggleLoading(true);
+      try {
+        const response = await fetch(`${API_URL}/random`);
+        if (!response.ok) throw new Error('API server returned error status.');
+        const data = await response.json();
+        
+        const validatedData = sanitizeKuralData(data);
+        renderKural(validatedData);
+        addToHistory(validatedData);
+      } catch (error) {
+        console.error('Error fetching random Kural:', error);
+        showToast('Error fetching new verse. Please try again.', 'error');
+      } finally {
+        toggleLoading(false);
+      }
+    }
+
+    // Fetch Specific Kural by Number (Used when clicking history items)
+    async function fetchSpecificKural(number) {
+      toggleLoading(true);
+      try {
+        const response = await fetch(`${API_URL}/kural/${number}`);
+        if (!response.ok) {
+          throw new Error('Specific lookup failed');
+        }
+        const data = await response.json();
+        const validatedData = sanitizeKuralData(data);
+        renderKural(validatedData);
+        addToHistory(validatedData);
+      } catch (error) {
+        console.error('Error fetching specific Kural:', error);
+        // Attempt to find in local history first to avoid breaking UI
+        const localCopy = state.history.find(k => k.number === number);
+        if (localCopy) {
+          renderKural(localCopy);
+          addToHistory(localCopy);
+        } else {
+          showToast('Could not fetch that Kural from the server.', 'error');
+        }
+      } finally {
+        toggleLoading(false);
+      }
+    }
+
+    // Helper to clean repetitive scholar prefix names from the start of explanation strings
+    function cleanExplanation(text) {
+      if (!text) return "";
+      // Strip prefixes like "சாலமன் பாப்பையா : ", "மு.வ : ", "கலைஞர் : " and optional spacing variations
+      return text.replace(/^(சாலமன் பாப்பையா|மு\.வ|மு\. வரதராசனார்|கலைஞர்|மு\.வரதராசனார்)\s*:\s*/, "");
+    }
+
+    // Clean API payload to prevent syntax errors and establish safe schema fallbacks
+    function sanitizeKuralData(data) {
+      // Lines of kural verse
+      let lines = ["", ""];
+      if (Array.isArray(data.kural)) {
+        lines = [data.kural[0] || "", data.kural[1] || ""];
+      } else if (typeof data.kural === 'string') {
+        const split = data.kural.split('\n');
+        lines = [split[0] || "", split[1] || ""];
+      }
+
+      // Meanings and explanations
+      const meaning = data.meaning || {};
+      const ta_salamon = cleanExplanation(meaning.ta_sp || meaning.ta_salamon || meaning.ta_salamu || "விளக்கம் கிடைக்கவில்லை.");
+      const ta_mu_va = cleanExplanation(meaning.ta_mu_va || meaning.ta_mv || "விளக்கம் கிடைக்கவில்லை.");
+      const ta_kalaignar = cleanExplanation(meaning.ta_kalaignar || meaning.ta_mk || "விளக்கம் கிடைக்கவில்லை.");
+      const en = data.translation || meaning.en || meaning.ta_en || "English translation not available.";
+
+      return {
+        number: data.number || data.kural_no || 0,
+        section: data.section || "அறத்துப்பால்",
+        chapter: data.chapter || "பொது",
+        line1: lines[0],
+        line2: lines[1],
+        ta_salamon,
+        ta_mu_va,
+        ta_kalaignar,
+        en
+      };
+    }
+
+    // Display Kural contents in the main view
+    function renderKural(kural) {
+      state.currentKural = kural;
+      
+      // Update badging & text elements
+      elements.badgeNumber.innerText = `குறள் ${kural.number}`;
+      elements.badgeSection.innerText = kural.section;
+      elements.badgeChapter.innerText = kural.chapter;
+      elements.line1.innerText = kural.line1;
+      elements.line2.innerText = kural.line2;
+
+      // Color-code the sections elegantly
+      if (kural.section.includes("அறத்து")) {
+        // Aram (Virtue) - Muted gold
+        elements.badgeSection.className = "bg-[#FAF5E6] text-mutedGold px-3 py-1 rounded-full border border-mutedGold/10";
+      } else if (kural.section.includes("பொருட்") || kural.section.includes("பொருள்")) {
+        // Porul (Wealth) - Terracotta
+        elements.badgeSection.className = "bg-[#FAF1EE] text-terracotta px-3 py-1 rounded-full border border-terracotta/10";
+      } else {
+        // Inbam (Love) - Soft Rose/Slate
+        elements.badgeSection.className = "bg-[#F3F4F6] text-slateCore px-3 py-1 rounded-full border border-slateCore/10";
+      }
+
+      // Refresh displayed commentary text based on active tab state
+      updateCommentaryView();
+    }
+
+    // Switch commentary display between Tamil and English
+    function switchLanguageTab(lang) {
+      state.activeLanguageTab = lang;
+      
+      if (lang === 'ta') {
+        elements.tabTa.className = "px-5 py-2.5 font-medium text-sm text-terracotta border-b-2 border-terracotta focus:outline-none transition-all duration-300 flex items-center gap-2";
+        elements.tabEn.className = "px-5 py-2.5 font-medium text-sm text-gray-400 border-b-2 border-transparent hover:text-slateCore focus:outline-none transition-all duration-300 flex items-center gap-2";
+        elements.scholarTabs.classList.remove('hidden');
+      } else {
+        elements.tabEn.className = "px-5 py-2.5 font-medium text-sm text-terracotta border-b-2 border-terracotta focus:outline-none transition-all duration-300 flex items-center gap-2";
+        elements.tabTa.className = "px-5 py-2.5 font-medium text-sm text-gray-400 border-b-2 border-transparent hover:text-slateCore focus:outline-none transition-all duration-300 flex items-center gap-2";
+        elements.scholarTabs.classList.add('hidden');
+      }
+
+      updateCommentaryView();
+    }
+
+    // Switch between specific Tamil commentary authors
+    function switchScholar(scholarKey) {
+      state.activeScholar = scholarKey;
+      
+      // Update scholar buttons UI states
+      const scholars = ['ta_salamon', 'ta_mu_va', 'ta_kalaignar'];
+      const buttons = {
+        'ta_salamon': elements.scholarSalamon,
+        'ta_mu_va': elements.scholarMuva,
+        'ta_kalaignar': elements.scholarKalaignar
+      };
+
+      scholars.forEach(key => {
+        if (key === scholarKey) {
+          buttons[key].className = "text-xs px-2.5 py-1 rounded-full bg-[#EADFD0] text-slateCore border border-[#DCD0C0] font-medium transition-all";
+        } else {
+          buttons[key].className = "text-xs px-2.5 py-1 rounded-full bg-pillBg text-gray-500 hover:text-slateCore transition-all";
+        }
+      });
+
+      updateCommentaryView();
+    }
+
+    // Refresh the commentary text box content
+    function updateCommentaryView() {
+      if (!state.currentKural) return;
+
+      let text = "";
+      if (state.activeLanguageTab === 'ta') {
+        text = state.currentKural[state.activeScholar] || "விளக்கம் இல்லை.";
+      } else {
+        text = state.currentKural.en || "English translation not available.";
+      }
+
+      // Add simple fading transition
+      elements.commentaryText.style.opacity = '0';
+      setTimeout(() => {
+        elements.commentaryText.innerText = text;
+        elements.commentaryText.style.opacity = '1';
+      }, 150);
+    }
+
+    // Add a viewed Kural to navigation history & local storage
+    function addToHistory(kural) {
+      if (!kural || kural.number === 0) return;
+
+      // Check if this is a repeat of the current element we're already on
+      if (state.historyIndex >= 0 && state.history[state.historyIndex].number === kural.number) {
+        return; 
+      }
+
+      // If we are adding a new verse but were back in history index, clear forward history
+      if (state.historyIndex < state.history.length - 1) {
+        state.history = state.history.slice(0, state.historyIndex + 1);
+      }
+
+      // Remove duplicates from history to keep list unique
+      state.history = state.history.filter(item => item.number !== kural.number);
+
+      // Append to active history list
+      state.history.push(kural);
+
+      // Restrict history buffer size
+      if (state.history.length > MAX_HISTORY_LEN) {
+        state.history.shift();
+      }
+
+      state.historyIndex = state.history.length - 1;
+      
+      updateHistoryUI();
+      saveHistoryToStorage();
+    }
+
+    // Navigate back through session history
+    function navigateHistoryBack() {
+      if (state.historyIndex > 0) {
+        state.historyIndex--;
+        renderKural(state.history[state.historyIndex]);
+        updateHistoryUI();
+      }
+    }
+
+    // Navigate forward through session history
+    function navigateHistoryForward() {
+      if (state.historyIndex < state.history.length - 1) {
+        state.historyIndex++;
+        renderKural(state.history[state.historyIndex]);
+        updateHistoryUI();
+      }
+    }
+
+    // Render session history items sidebar
+    function updateHistoryUI() {
+      // Toggle button disabled states
+      elements.btnPrev.disabled = state.historyIndex <= 0;
+      elements.btnNext.disabled = state.historyIndex >= state.history.length - 1;
+
+      // Empty State handling
+      if (state.history.length === 0) {
+        elements.historyEmpty.classList.remove('hidden');
+        elements.historyBadge.innerText = '0';
+        const cards = elements.historyList.querySelectorAll('.history-item-card');
+        cards.forEach(c => c.remove());
+        return;
+      }
+
+      elements.historyEmpty.classList.add('hidden');
+      elements.historyBadge.innerText = state.history.length;
+
+      // Rebuild the history view list
+      const existingCards = elements.historyList.querySelectorAll('.history-item-card');
+      existingCards.forEach(c => c.remove());
+
+      // Prepend newest viewed items at the top
+      [...state.history].reverse().forEach(item => {
+        const isActive = state.currentKural && state.currentKural.number === item.number;
+        const card = document.createElement('div');
+        card.className = `history-item-card p-3.5 rounded-xl border transition-all duration-300 cursor-pointer ${
+          isActive 
+            ? 'bg-[#FAF1EE] border-terracotta/30 shadow-sm' 
+            : 'bg-white hover:bg-pillBg/30 border-gray-100'
+        }`;
+        
+        card.innerHTML = `
+          <div class="flex justify-between items-center mb-1.5">
+            <span class="text-[10px] font-semibold tracking-wide px-2 py-0.5 rounded ${
+              isActive ? 'bg-terracotta text-white' : 'bg-pillBg text-slateCore'
+            }">
+              குறள் ${item.number}
+            </span>
+            <span class="text-[9px] text-gray-400 font-light truncate max-w-[100px]">${item.chapter}</span>
+          </div>
+          <p class="text-xs text-slateCore font-serif truncate font-medium">${item.line1}</p>
+          <p class="text-xs text-gray-500 font-serif truncate mt-0.5">${item.line2}</p>
+        `;
+
+        card.addEventListener('click', () => {
+          const idx = state.history.findIndex(k => k.number === item.number);
+          if (idx !== -1) {
+            state.historyIndex = idx;
+            renderKural(state.history[idx]);
+            updateHistoryUI();
+          } else {
+            fetchSpecificKural(item.number);
+          }
+        });
+
+        elements.historyList.appendChild(card);
+      });
+    }
+
+    // Clear viewed history
+    function clearHistory() {
+      if (confirm('Are you sure you want to clear your session history?')) {
+        state.history = [];
+        state.historyIndex = -1;
+        updateHistoryUI();
+        saveHistoryToStorage();
+        showToast('Session history cleared.', 'info');
+      }
+    }
+
+    // Browser local storage sync
+    function saveHistoryToStorage() {
+      localStorage.setItem('thirukkural_history', JSON.stringify(state.history));
+    }
+
+    function loadHistoryFromStorage() {
+      try {
+        const stored = localStorage.getItem('thirukkural_history');
+        if (stored) {
+          state.history = JSON.parse(stored);
+          if (state.history.length > 0) {
+            state.historyIndex = state.history.length - 1;
+            updateHistoryUI();
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load history from local storage', e);
+      }
+    }
+
+    // Fallback static Kural #1 if api fails offline
+    function getFallbackKural() {
+      return {
+        number: 1,
+        section: "அறத்துப்பால்",
+        chapter: "கடவுள் வாழ்த்து",
+        line1: "அகர முதல எழுத்தெல்லாம் ஆதி",
+        line2: "பகவன் முதற்றே உலகு.",
+        ta_salamon: "எழுத்துக்கள் எல்லாம் அகரத்தில் தொடங்குகின்றன; அது போல உலகம் கடவுளில் தொடங்குகிறது.",
+        ta_mu_va: "எழுத்துக்கள் எல்லாம் அகரத்தை அடிப்படையாக கொண்டிருக்கின்றன. அதுபோல உலகம் கடவுளை அடிப்படையாக கொண்டிருக்கிறது.",
+        ta_kalaignar: "அகரம் எழுத்துக்களுக்கு முதன்மை; ஆதிபகவன், உலகில் வாழும் உயிர்களுக்கு முதன்மை",
+        en: "As the letter A is the first of all letters, so the eternal God is first in the world."
+      };
+    }
+  </script>
+</body>
+</html>
